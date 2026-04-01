@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Sacramento&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose:    #e8607a;
+    --blush:   #f4a7b9;
+    --petal:   #fde8ef;
+    --lavender:#c084b8;
+    --lilac:   #e8d5f0;
+    --cream:   #fff5f8;
+    --deep:    #5a1a30;
+    --gold:    #d4a85c;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    cursor: default;
+  }
+
+  /* ── FLOATING HEARTS BG ── */
+  #hearts-bg {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .fh {
+    position: absolute;
+    bottom: -60px;
+    font-size: 1.4rem;
+    opacity: 0;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) scale(0.8) rotate(-10deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-110vh) scale(1.1) rotate(15deg); opacity: 0; }
+  }
+
+  /* ── MUSIC BUTTON ── */
+  #music-btn {
+    position: fixed; top: 18px; right: 18px;
+    z-index: 999;
+    background: rgba(255,255,255,0.7);
+    border: 1.5px solid var(--blush);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    font-family: 'Nunito', sans-serif;
+    color: var(--deep);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s;
+  }
+  #music-btn:hover { background: var(--petal); }
+
+  /* ── SECTION BASE ── */
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    z-index: 10;
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── LOADING ── */
+  #s-loading {
+    background: linear-gradient(135deg, #5a1a30 0%, #9b3a6e 50%, #c0415a 100%);
+  }
+  .loading-text {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: #fff;
+    margin-bottom: 2rem;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .loader-dots { display: flex; gap: 10px; justify-content: center; }
+  .loader-dots span {
+    width: 12px; height: 12px;
+    background: var(--blush);
+    border-radius: 50%;
+    animation: dotBounce 1.2s ease-in-out infinite;
+  }
+  .loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotBounce {
+    0%,80%,100%{transform:scale(0.8);opacity:0.5}
+    40%{transform:scale(1.3);opacity:1}
+  }
+
+  /* ── INTRO ── */
+  #s-intro {
+    background: linear-gradient(160deg, var(--petal) 0%, var(--lilac) 100%);
+  }
+  .intro-emoji {
+    font-size: clamp(5rem, 15vw, 9rem);
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    animation: teddyWiggle 2s ease-in-out infinite;
+  }
+  @keyframes teddyWiggle {
+    0%,100%{transform:rotate(-5deg) scale(1)}
+    50%{transform:rotate(5deg) scale(1.05)}
+  }
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.8rem);
+    font-style: italic;
+    color: var(--deep);
+    margin-bottom: 0.8rem;
+  }
+  .intro-sub {
+    font-size: 1.1rem;
+    color: var(--lavender);
+    font-weight: 300;
+  }
+
+  /* ── CAKE ── */
+  #s-cake {
+    background: linear-gradient(160deg, #fff0f5 0%, #f8e8ff 100%);
+  }
+  .cake-wrap { position: relative; margin-bottom: 1.5rem; }
+  .cake-svg { width: clamp(180px, 40vw, 280px); filter: drop-shadow(0 8px 24px rgba(232,96,122,0.3)); }
+
+  /* Candle flame */
+  .flame { animation: flicker 0.5s ease-in-out infinite alternate; transform-origin: bottom center; }
+  @keyframes flicker {
+    from { transform: scaleX(0.9) scaleY(1) rotate(-2deg); }
+    to   { transform: scaleX(1.1) scaleY(1.05) rotate(2deg); }
+  }
+  .flame.out { display: none; }
+  .smoke { opacity: 0; animation: none; }
+  .smoke.show { animation: smokeUp 1.5s ease-out forwards; }
+  @keyframes smokeUp {
+    0%  { opacity: 0.8; transform: translateY(0) scaleX(1); }
+    100%{ opacity: 0; transform: translateY(-30px) scaleX(2.5); }
+  }
+
+  /* Balloons */
+  .balloon { animation: sway 3s ease-in-out infinite; transform-origin: bottom center; }
+  .balloon:nth-child(2) { animation-delay: 0.5s; }
+  .balloon:nth-child(3) { animation-delay: 1s; }
+  @keyframes sway {
+    0%,100%{ transform: rotate(-4deg); }
+    50%    { transform: rotate(4deg); }
+  }
+
+  .cake-title {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(2rem, 6vw, 3rem);
+    color: var(--deep);
+    margin-bottom: 0.5rem;
+  }
+  .cake-sub { font-size: 0.95rem; color: #999; margin-bottom: 1.5rem; }
+
+  /* ── MESSAGE ── */
+  #s-message {
+    background: linear-gradient(135deg, #3d1a22 0%, #7b2d55 60%, #a0456e 100%);
+  }
+  .msg-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: clamp(1.5rem, 5vw, 3rem) clamp(1.5rem, 5vw, 2.5rem);
+    max-width: 560px;
+    backdrop-filter: blur(12px);
+    margin-bottom: 2rem;
+  }
+  .msg-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .msg-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+    line-height: 1.8;
+    color: rgba(255,255,255,0.92);
+  }
+  .msg-sign {
+    margin-top: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--blush);
+    font-style: italic;
+  }
+
+  /* ── SURPRISE ── */
+  #s-surprise {
+    background: linear-gradient(160deg, var(--lilac) 0%, var(--petal) 100%);
+  }
+  .surprise-title {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    color: var(--deep);
+    margin-bottom: 0.5rem;
+  }
+  .surprise-sub { font-size: 1rem; color: var(--lavender); margin-bottom: 2rem; }
+  .envelope-wrap { font-size: clamp(5rem, 15vw, 8rem); margin-bottom: 1.5rem; cursor: pointer; animation: floatEnv 2s ease-in-out infinite; }
+  @keyframes floatEnv { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  /* ── GIFT ── */
+  #s-gift {
+    background: linear-gradient(135deg, #2a0a18 0%, #5a1a35 50%, #8b2d5a 100%);
+  }
+  .gift-label {
+    font-family: 'Sacramento', cursive;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 1.5rem;
+  }
+  .gift-box-wrap {
+    cursor: pointer;
+    position: relative;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    transition: transform 0.3s;
+  }
+  .gift-box-wrap:hover { transform: scale(1.08); }
+  .gift-svg { width: clamp(120px,30vw,180px); filter: drop-shadow(0 8px 30px rgba(232,96,122,0.5)); }
+  .gift-hint { font-size: 0.85rem; color: rgba(255,255,255,0.5); font-style: italic; }
+
+  /* Gift open burst */
+  .burst { display: none; }
+  .burst.pop {
+    display: block;
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 2.5rem;
+    animation: burst 0.8s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes burst {
+    0%  { transform: translate(-50%,-50%) scale(0); opacity: 1; }
+    60% { transform: translate(-50%,-50%) scale(2.5); opacity: 0.8; }
+    100%{ transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+  }
+
+  /* Final message */
+  #final-msg {
+    display: none;
+    animation: fadeUp 1s ease forwards;
+  }
+  #final-msg.show { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .final-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.3rem, 4vw, 2.2rem);
+    color: #fff;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+  .final-text em { color: var(--blush); }
+  .final-sub {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: rgba(255,255,255,0.7);
+    font-style: italic;
+    margin-bottom: 0.5rem;
+  }
+  .final-hearts { font-size: 2rem; letter-spacing: 0.5rem; animation: pulse 1.5s ease-in-out infinite; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-block;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn:hover { transform: scale(1.05); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-pink {
+    background: linear-gradient(135deg, var(--rose), var(--lavender));
+    color: white;
+    box-shadow: 0 6px 24px rgba(232,96,122,0.4);
+  }
+  .btn-white {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    backdrop-filter: blur(8px);
+  }
+  .btn-white:hover { background: rgba(255,255,255,0.28); }
+  .btn-dark {
+    background: linear-gradient(135deg, var(--deep), #9b3a6e);
+    color: white;
+    box-shadow: 0 6px 24px rgba(90,26,48,0.4);
+  }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  @keyframes confettiFall {
+    0%  { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100%{ opacity: 0; transform: translateY(100vh) rotate(720deg); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:480px){
+    .msg-card { margin: 0 0.5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div id="hearts-bg"></div>
+
+<!-- Music button -->
+<button id="music-btn" onclick="toggleMusic()">🎵 Music</button>
+
+<!-- Hidden audio (royalty-free gentle piano - loads from CDN) -->
+<audio id="bg-music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ══════════════════════════════════════
+     SECTION 1 — LOADING
+══════════════════════════════════════ -->
+<section class="scene active" id="s-loading">
+  <p class="loading-text">Loading your birthday surprise ❤️</p>
+  <div class="loader-dots">
+    <span></span><span></span><span></span>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     SECTION 2 — INTRO
+══════════════════════════════════════ -->
+<section class="scene" id="s-intro">
+  <div class="intro-emoji">🧸</div>
+  <h1 class="intro-title">A cutie was born today 🧸</h1>
+  <p class="intro-sub">The world got a little more beautiful…</p>
+</section>
+
+<!-- ══════════════════════════════════════
+     SECTION 3 — CAKE
+══════════════════════════════════════ -->
+<section class="scene" id="s-cake">
+  <div class="cake-wrap">
+    <!-- Balloons -->
+    <svg class="cake-svg" viewBox="0 0 280 320" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- Balloon 1 (left) -->
+      <g class="balloon">
+        <ellipse cx="55" cy="60" rx="28" ry="36" fill="#f4a7b9"/>
+        <path d="M55 96 Q52 105 55 112" stroke="#f4a7b9" stroke-width="1.5" fill="none"/>
+        <line x1="55" y1="112" x2="80" y2="200" stroke="#ccc" stroke-width="1"/>
+        <ellipse cx="55" cy="58" rx="10" ry="8" fill="rgba(255,255,255,0.3)"/>
+      </g>
+
+      <!-- Balloon 2 (right) -->
+      <g class="balloon">
+        <ellipse cx="225" cy="50" rx="28" ry="36" fill="#c084b8"/>
+        <path d="M225 86 Q222 95 225 102" stroke="#c084b8" stroke-width="1.5" fill="none"/>
+        <line x1="225" y1="102" x2="200" y2="200" stroke="#ccc" stroke-width="1"/>
+        <ellipse cx="225" cy="48" rx="10" ry="8" fill="rgba(255,255,255,0.3)"/>
+      </g>
+
+      <!-- Balloon 3 (center top) -->
+      <g class="balloon">
+        <ellipse cx="140" cy="30" rx="24" ry="32" fill="#e8607a"/>
+        <path d="M140 62 Q137 70 140 76" stroke="#e8607a" stroke-width="1.5" fill="none"/>
+        <line x1="140" y1="76" x2="140" y2="190" stroke="#ccc" stroke-width="1"/>
+        <ellipse cx="140" cy="28" rx="9" ry="7" fill="rgba(255,255,255,0.3)"/>
+      </g>
+
+      <!-- Cake base -->
+      <rect x="60" y="220" width="160" height="70" rx="8" fill="#f9d4df"/>
+      <rect x="60" y="220" width="160" height="12" rx="4" fill="#f4a7b9"/>
+
+      <!-- Cake middle layer -->
+      <rect x="70" y="185" width="140" height="40" rx="7" fill="#fce8ef"/>
+      <rect x="70" y="185" width="140" height="10" rx="4" fill="#f9c6d4"/>
+
+      <!-- Frosting drips -->
+      <path d="M75 195 Q80 205 85 195 Q90 205 95 195 Q100 205 105 195 Q110 205 115 195 Q120 205 125 195 Q130 205 135 195 Q140 205 145 195 Q150 205 155 195 Q160 205 165 195 Q170 205 175 195 Q180 205 185 195 Q190 205 195 195 Q200 205 205 195" fill="#fff" stroke="none"/>
+
+      <!-- Sprinkles -->
+      <rect x="85"  y="230" width="8" height="3" rx="2" fill="#e8607a" transform="rotate(-30,89,231)"/>
+      <rect x="110" y="238" width="8" height="3" rx="2" fill="#c084b8" transform="rotate(20,114,239)"/>
+      <rect x="140" y="232" width="8" height="3" rx="2" fill="#f4a7b9" transform="rotate(-10,144,233)"/>
+      <rect x="165" y="241" width="8" height="3" rx="2" fill="#e8607a" transform="rotate(40,169,242)"/>
+      <rect x="190" y="228" width="8" height="3" rx="2" fill="#c084b8" transform="rotate(-25,194,229)"/>
+
+      <!-- Candles -->
+      <g id="candle1">
+        <rect x="100" y="158" width="10" height="28" rx="3" fill="#f4a7b9"/>
+        <ellipse class="flame" id="f1" cx="105" cy="155" rx="5" ry="8" fill="#ffd54f"/>
+        <ellipse class="smoke" id="sm1" cx="105" cy="152" rx="3" ry="4" fill="#bbb"/>
+      </g>
+      <g id="candle2">
+        <rect x="135" y="150" width="10" height="36" rx="3" fill="#c084b8"/>
+        <ellipse class="flame" id="f2" cx="140" cy="147" rx="5" ry="8" fill="#ff8a65"/>
+        <ellipse class="smoke" id="sm2" cx="140" cy="144" rx="3" ry="4" fill="#bbb"/>
+      </g>
+      <g id="candle3">
+        <rect x="170" y="158" width="10" height="28" rx="3" fill="#e8607a"/>
+        <ellipse class="flame" id="f3" cx="175" cy="155" rx="5" ry="8" fill="#ffd54f"/>
+        <ellipse class="smoke" id="sm3" cx="175" cy="152" rx="3" ry="4" fill="#bbb"/>
+      </g>
+
+      <!-- "Happy Birthday" text on cake -->
+      <text x="140" y="253" text-anchor="middle" font-family="Sacramento,cursive" font-size="16" fill="#c0415a">Happy Birthday</text>
+    </svg>
+  </div>
+
+  <h2 class="cake-title">Make a wish, beautiful ✨</h2>
+  <p class="cake-sub">Close your eyes... now blow!</p>
+  <button class="btn btn-pink" onclick="blowCandles()">Blow the Candles 🎂</button>
+</section>
+
+<!-- ══════════════════════════════════════
+     SECTION 4 — MESSAGE
+══════════════════════════════════════ -->
+<section class="scene" id="s-message">
+  <div class="msg-card">
+    <div class="msg-icon">💌</div>
+    <p class="msg-text">
+      Hey you — yes, you, the one who makes my whole world softer just by existing.<br><br>
+      On this beautiful day, I want you to know that every single moment with you feels like a gift I never thought I deserved. You are the warmth in my mornings, the calm in my chaos, and the reason I smile for no reason at all.<br><br>
+      Today is YOUR day — and I hope it feels as magical as you make every ordinary day feel for me.
+    </p>
+    <p class="msg-sign">— Written with all my love 💕</p>
+  </div>
+  <button class="btn btn-white" onclick="goTo('s-surprise')">Next ❤️</button>
+</section>
+
+<!-- ══════════════════════════════════════
+     SECTION 5 — SURPRISE
+══════════════════════════════════════ -->
+<section class="scene" id="s-surprise">
+  <h2 class="surprise-title">There's something for you 💖</h2>
+  <p class="surprise-sub">A special surprise awaits…</p>
+  <div class="envelope-wrap" onclick="goTo('s-gift')">
+    <div style="font-size:clamp(5rem,15vw,8rem);">💌</div>
+  </div>
+  <button class="btn btn-dark" onclick="goTo('s-gift')">Open My Surprise 🎁</button>
+</section>
+
+<!-- ══════════════════════════════════════
+     SECTION 7 — GIFT
+══════════════════════════════════════ -->
+<section class="scene" id="s-gift">
+  <p class="gift-label">One last thing… 🎁</p>
+
+  <div class="gift-box-wrap" id="gift-box" onclick="openGift()">
+    <svg class="gift-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" id="gift-svg">
+      <!-- Box body -->
+      <rect x="20" y="90" width="160" height="120" rx="8" fill="#e8607a"/>
+      <rect x="20" y="90" width="160" height="120" rx="8" fill="url(#giftGrad)"/>
+      <!-- Lid -->
+      <rect id="gift-lid" x="10" y="68" width="180" height="30" rx="6" fill="#c0415a"/>
+      <!-- Ribbon vertical -->
+      <rect x="90" y="68" width="20" height="142" fill="#ffd54f" opacity="0.9"/>
+      <!-- Ribbon horizontal on lid -->
+      <rect x="10" y="78" width="180" height="10" fill="#ffd54f" opacity="0.9"/>
+      <!-- Bow left loop -->
+      <ellipse cx="80" cy="62" rx="26" ry="16" fill="#ffd54f" transform="rotate(-25,80,62)"/>
+      <!-- Bow right loop -->
+      <ellipse cx="120" cy="62" rx="26" ry="16" fill="#ffd54f" transform="rotate(25,120,62)"/>
+      <!-- Bow center -->
+      <circle cx="100" cy="65" r="12" fill="#ffb300"/>
+      <!-- Shine -->
+      <ellipse cx="60" cy="115" rx="18" ry="10" fill="rgba(255,255,255,0.12)" transform="rotate(-20,60,115)"/>
+      <!-- Gradient def -->
+      <defs>
+        <linearGradient id="giftGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#000" stop-opacity="0.05"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="burst" id="burst">🎊</div>
+  </div>
+
+  <p class="gift-hint" id="gift-hint">Tap the gift 🎁</p>
+
+  <!-- Final message (hidden until gift opened) -->
+  <div id="final-msg">
+    <p class="final-text">
+      <em>Lots of love for you ❤️</em><br>
+      Once again,<br>
+      <strong style="font-family:'Sacramento',cursive;font-size:1.4em;font-weight:400;">Happy Birthday</strong>
+    </p>
+    <p class="final-sub">Hope you loved your surprise 🎀</p>
+    <div class="final-hearts">🌹 ♥ 🌹 ♥ 🌹</div>
+  </div>
+</section>
+
+<script>
+  /* ─────────────────────────────────────
+     FLOATING HEARTS
+  ───────────────────────────────────── */
+  const heartSymbols = ['🌸','💕','❤️','🌷','💗','✨','🎀','💖','🌹'];
+  const bg = document.getElementById('hearts-bg');
+  function spawnHeart(){
+    const h = document.createElement('div');
+    h.className = 'fh';
+    h.textContent = heartSymbols[Math.floor(Math.random()*heartSymbols.length)];
+    h.style.cssText = `
+      left:${Math.random()*100}%;
+      font-size:${0.8+Math.random()*1.4}rem;
+      animation-duration:${7+Math.random()*8}s;
+      animation-delay:${Math.random()*4}s;
+    `;
+    bg.appendChild(h);
+    setTimeout(()=>h.remove(), 15000);
+  }
+  setInterval(spawnHeart, 600);
+
+  /* ─────────────────────────────────────
+     SECTION NAVIGATION
+  ───────────────────────────────────── */
+  function goTo(id){
+    document.querySelectorAll('.scene').forEach(s=>{
+      s.classList.remove('active');
+    });
+    const next = document.getElementById(id);
+    next.classList.add('active');
+    next.scrollTop = 0;
+  }
+
+  /* ─────────────────────────────────────
+     LOADING → INTRO (auto 2.5s)
+  ───────────────────────────────────── */
+  setTimeout(()=>goTo('s-intro'), 2500);
+
+  /* ─────────────────────────────────────
+     INTRO → CAKE (auto 3s after intro)
+  ───────────────────────────────────── */
+  setTimeout(()=>goTo('s-cake'), 5800);
+
+  /* ─────────────────────────────────────
+     CANDLE BLOW
+  ───────────────────────────────────── */
+  function blowCandles(){
+    ['f1','f2','f3'].forEach((id,i)=>{
+      setTimeout(()=>{
+        document.getElementById(id).classList.add('out');
+        document.getElementById('sm'+(i+1)).classList.add('show');
+      }, i*200);
+    });
+    launchConfetti();
+    setTimeout(()=>goTo('s-message'), 2200);
+  }
+
+  /* ─────────────────────────────────────
+     GIFT OPEN
+  ───────────────────────────────────── */
+  let giftOpened = false;
+  function openGift(){
+    if(giftOpened) return;
+    giftOpened = true;
+
+    // Animate lid flying off
+    const lid = document.getElementById('gift-lid');
+    lid.style.transition = 'transform 0.6s ease, opacity 0.6s ease';
+    lid.style.transform = 'translateY(-80px) rotate(-15deg)';
+    lid.style.opacity = '0';
+
+    // Burst emoji
+    const burst = document.getElementById('burst');
+    burst.classList.add('pop');
+
+    // Confetti burst
+    launchConfetti(60);
+
+    // Hide box + hint, show final message
+    document.getElementById('gift-hint').style.display = 'none';
+    document.getElementById('gift-box').style.animation = 'none';
+    document.getElementById('gift-box').style.transform = 'scale(0.9)';
+    document.getElementById('gift-box').style.opacity = '0.4';
+    document.getElementById('gift-box').style.pointerEvents = 'none';
+
+    setTimeout(()=>{
+      const msg = document.getElementById('final-msg');
+      msg.classList.add('show');
+    }, 700);
+  }
+
+  /* ─────────────────────────────────────
+     CONFETTI
+  ───────────────────────────────────── */
+  const confettiColors = ['#e8607a','#f4a7b9','#c084b8','#ffd54f','#fff','#ff8a65'];
+  function launchConfetti(count=40){
+    for(let i=0;i<count;i++){
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left:${Math.random()*100}vw;
+        top:-10px;
+        background:${confettiColors[Math.floor(Math.random()*confettiColors.length)]};
+        transform:rotate(${Math.random()*360}deg);
+        animation-duration:${1.5+Math.random()*2}s;
+        animation-delay:${Math.random()*0.5}s;
+        width:${6+Math.random()*8}px;
+        height:${10+Math.random()*10}px;
+      `;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 3500);
+    }
+  }
+
+  /* ─────────────────────────────────────
+     MUSIC
+  ───────────────────────────────────── */
+  const music = document.getElementById('bg-music');
+  let playing = false;
+  function toggleMusic(){
+    if(!playing){
+      music.play().then(()=>{
+        playing = true;
+        document.getElementById('music-btn').textContent = '⏸ Music';
+      }).catch(()=>{});
+    } else {
+      music.pause();
+      playing = false;
+      document.getElementById('music-btn').textContent = '🎵 Music';
+    }
+  }
+  // Try autoplay on first interaction
+  document.body.addEventListener('click', ()=>{
+    if(!playing){ music.play().then(()=>{playing=true; document.getElementById('music-btn').textContent='⏸ Music';}).catch(()=>{}); }
+  }, { once: true });
+</script>
+</body>
+</html>
